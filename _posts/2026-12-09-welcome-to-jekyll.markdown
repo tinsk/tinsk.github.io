@@ -1,4 +1,5 @@
 ---
+portfolio_hidden: true
 layout: post
 title:  "Welcome to Jekyll!"
 date:   2026-12-09 05:25:41 +0100

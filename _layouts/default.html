@@ -21,8 +21,9 @@
     <div class="shell masthead-inner">
       <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true"></span>{{ site.title | escape }}</a>
       <nav aria-label="Main navigation">
-        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Journal</a>
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Work</a>
         <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+        <a class="contact-link" href="{{ '/contact/' | relative_url }}"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a>
         <button class="appearance-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Light mode" hidden>
           <span aria-hidden="true">☀</span>
         </button>
@@ -30,7 +31,7 @@
     </div>
   </header>
   <main class="shell">{{ content }}</main>
-  <footer class="shell footer"><span>{{ site.title | escape }}</span><a href="{{ '/about/#photo-credits' | relative_url }}">Photo credits</a></footer>
+  <footer class="shell footer"><span>{{ site.title | escape }}</span><div><a href="{{ '/contact/' | relative_url }}">Contact</a><a href="{{ '/about/#photo-credits' | relative_url }}">Image credits</a></div></footer>
   {% include viewer.html %}
 </body>
 </html>

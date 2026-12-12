@@ -1,5 +1,7 @@
 title: Afterlight
-description: A photo journal of places between dusk and dawn.
+description: Goth fashion photography, live music, and film reviews.
+booking_email: bookings@example.com
+booking_email_placeholder: true
 baseurl: ""
 url: ""
 plugins:

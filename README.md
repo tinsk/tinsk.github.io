@@ -22,3 +22,7 @@ For a text article, omit `photos` and write the article in Markdown below the fr
 ```
 
 Photo credits are listed on the site's About page.
+
+Set `section` to `fashion`, `concerts`, `reviews`, or `journal` to place a post under a Work filter. Posts without a section appear under Journal. Use `label` to set the badge text.
+
+Set `booking_email` to your address and `booking_email_placeholder` to `false` in `_config.yml` to finalize the Contact page.
