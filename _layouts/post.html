@@ -1,0 +1,17 @@
+---
+layout: default
+---
+<article class="entry">
+  <a class="back" href="{{ '/' | relative_url }}">← Back to journal</a>
+  <header class="entry-heading">
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+    <h1>{{ page.title | escape }}</h1>
+    {% if page.summary %}<p>{{ page.summary | escape }}</p>{% endif %}
+  </header>
+  <div class="prose" data-article-images>
+    {% for photo in page.photos %}
+      {% include photo.html src=photo.src alt=photo.alt caption=photo.caption %}
+    {% endfor %}
+    {{ content }}
+  </div>
+</article>

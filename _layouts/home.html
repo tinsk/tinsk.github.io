@@ -1,0 +1,46 @@
+---
+layout: default
+---
+<section class="intro">
+  <h1>The night<br> <em>in frames.</em></h1>
+  <p>{{ site.description | escape }}</p>
+</section>
+<section aria-labelledby="latest">
+  <div class="feed-heading">
+    <h2 id="latest">Latest entries</h2>
+    <div class="filters" role="group" aria-label="Filter entries" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="photos" aria-pressed="false">Photos</button>
+      <button type="button" data-filter="writing" aria-pressed="false">Writing</button>
+    </div>
+  </div>
+  <div class="feed">
+    {% for post in site.posts %}
+      {% assign count = post.photos | size %}
+      {% assign cover = post.photos.first.src | default: post.cover %}
+      {% capture label %}{% if count > 1 %}Photo set{% elsif count == 1 %}Single frame{% else %}Field notes{% endif %}{% endcapture %}
+      <article class="card" data-kind="{% if count > 0 %}photos{% else %}writing{% endif %}">
+        <a class="card-link" href="{{ post.url | relative_url }}"{% if count > 0 %} data-gallery aria-haspopup="dialog"{% endif %}>
+          <div class="card-image{% unless cover %} no-cover{% endunless %}">
+            {% if cover %}<img src="{{ cover | relative_url }}" alt="" {% unless forloop.first %}loading="lazy"{% endunless %}>{% endif %}
+            <span class="card-type">{{ label }}{% if count > 1 %} · {{ count }}{% endif %}</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="card-copy">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+            <h3>{{ post.title | escape }}</h3>
+            <p>{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 145 | escape }}</p>
+          </div>
+        </a>
+        {% if count > 0 %}
+          <template>
+            {% for photo in post.photos %}
+              <span data-src="{{ photo.src | relative_url }}" data-alt="{{ photo.alt | escape }}" data-caption="{{ photo.caption | default: post.summary | escape }}"></span>
+            {% endfor %}
+          </template>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  <p data-empty hidden>No entries in this category yet.</p>
+</section>
