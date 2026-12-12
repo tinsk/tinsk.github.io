@@ -12,6 +12,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor i
 
 The portfolio currently uses sample images from Pixabay.
 
+- [Lighthouse spiral staircase by regards_et_partages](https://pixabay.com/photos/spiral-staircase-lighthouse-stairs-10580026/)
 - [Woodland portrait with a goblet](https://pixabay.com/photos/evil-woman-black-magic-dark-goblet-2942937/)
 - [Goblet detail](https://pixabay.com/photos/drink-glass-halloween-woman-2940555/)
 - [Tattooed studio portrait](https://pixabay.com/photos/woman-tattoos-body-art-1867485/)
