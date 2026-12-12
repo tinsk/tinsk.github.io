@@ -25,11 +25,11 @@ layout: default
             {% if cover %}<img src="{{ cover | relative_url }}" alt="" {% unless forloop.first %}loading="lazy"{% endunless %}>{% endif %}
             <span class="card-type">{{ label }}{% if count > 1 %} · {{ count }}{% endif %}</span>
             <span class="card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <div class="card-copy">
-            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-            <h3>{{ post.title | escape }}</h3>
-            <p>{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 145 | escape }}</p>
+            <div class="card-copy">
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+              <h3>{{ post.title | escape }}</h3>
+              <p>{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 145 | escape }}</p>
+            </div>
           </div>
         </a>
         {% if count > 0 %}
