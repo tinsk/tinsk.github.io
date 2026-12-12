@@ -4,7 +4,7 @@ title: About
 permalink: /about/
 ---
 
-Afterlight is a portfolio and journal for goth fashion photography, live music, and film criticism. The work ranges from styled portraits and designer lookbooks to concert coverage and late-night street photography.
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
 [Get in touch about a shoot]({{ '/contact/' | relative_url }}).
 
