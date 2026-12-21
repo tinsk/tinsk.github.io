@@ -28,7 +28,9 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Create production config override
-        run: echo "image_cdn: '${{ vars.IMAGE_CDN }}'" > _config_prod.yml
+        run: |
+          echo "image_cdn: '${{ vars.IMAGE_CDN }}'" > _config_prod.yml
+
 
       - name: Build with Jekyll
         run: bundle exec jekyll build --config _config.yml,_config_prod.yml --baseurl "${{ steps.pages.outputs.base_path }}"
