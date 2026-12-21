@@ -3,7 +3,7 @@ description: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 booking_email: bookings@example.com
 booking_email_placeholder: true
 baseurl: ""
-url: ""
+url: "https://zoadev.com"
 image_cdn: "/assets/"
 plugins:
   - jekyll-feed

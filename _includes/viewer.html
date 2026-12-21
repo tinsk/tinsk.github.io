@@ -1,14 +1,14 @@
-<dialog class="viewer" aria-labelledby="viewer-title">
+<dialog data-loading="{{ ui.loading }}" data-error="{{ ui.error }}" data-photo="{{ ui.view_photo }}" data-video="{{ ui.video }}" class="viewer" aria-labelledby="viewer-title">
   <header class="viewer-header">
     <h2 id="viewer-title"></h2>
-    <button class="viewer-button close-viewer" type="button" aria-label="Close viewer" autofocus>×</button>
+    <button class="viewer-button close-viewer" type="button" aria-label="{{ ui.close }}" autofocus>×</button>
   </header>
   <div class="viewer-stage">
     <img class="viewer-image" alt="" draggable="false">
     <video class="viewer-video" playsinline preload="auto" hidden></video>
     <div class="viewer-video-status" role="status" hidden></div>
-    <button class="viewer-button previous" type="button" aria-label="Previous slide">‹</button>
-    <button class="viewer-button next" type="button" aria-label="Next slide">›</button>
+    <button class="viewer-button previous" type="button" aria-label="{{ ui.previous }}">‹</button>
+    <button class="viewer-button next" type="button" aria-label="{{ ui.next }}">›</button>
   </div>
   <div class="viewer-details" aria-live="polite" aria-atomic="true">
     <span class="viewer-position"></span>

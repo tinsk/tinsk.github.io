@@ -1,9 +1,13 @@
 items:
   - label: Fashion
+    label_hr: Moda
     value: fashion
   - label: Concerts
+    label_hr: Koncerti
     value: concerts
   - label: Reviews
+    label_hr: Recenzije
     value: reviews
   - label: Journal
+    label_hr: Dnevnik
     value: journal

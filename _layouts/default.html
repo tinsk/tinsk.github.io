@@ -1,10 +1,27 @@
 <!doctype html>
-<html lang="en">
+{% include language.html %}
+<html lang="{{ locale }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
-  <meta name="description" content="{{ page.summary | default: site.description | escape }}">
+  <meta name="description" content="{{ page.summary | default: ui.intro | escape }}">
+  {% if page.canonical %}
+    <link rel="canonical" href="{{ page.canonical | absolute_url }}">
+    {% for alternate in page.alternates %}
+      <link rel="alternate" hreflang="{{ alternate[0] }}" href="{{ alternate[1] | absolute_url }}">
+    {% endfor %}
+  {% endif %}
+  {% if page.detect_language %}
+    <script>
+      const languages = {{ page.links | jsonify }};
+      let preferred;
+      try { preferred = localStorage.getItem('afterlight-language'); } catch {}
+      const browserLanguage = navigator.languages.map(tag => tag.split('-')[0]).find(code => Object.hasOwn(languages, code));
+      const selected = Object.hasOwn(languages, preferred) ? preferred : browserLanguage || {{ locale | jsonify }};
+      location.replace({{ site.baseurl | jsonify }} + languages[selected] + location.search + location.hash);
+    </script>
+  {% endif %}
   <script>
     try {
       if (localStorage.getItem('afterlight-appearance') === 'light') {
@@ -19,19 +36,29 @@
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-mark" src="{{ '/assets/full-moon.png' | relative_url }}" alt="" width="24" height="24">{{ site.title | escape }}</a>
-      <nav aria-label="Main navigation">
-        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Work</a>
-        <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
-        <a class="contact-link" href="{{ '/contact/' | relative_url }}"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a>
-        <button class="appearance-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Light mode" hidden>
+      <a class="brand" href="{{ home | relative_url }}"><img class="brand-mark" src="{{ '/assets/full-moon.png' | relative_url }}" alt="" width="24" height="24">{{ site.title | escape }}</a>
+      <nav aria-label="{{ ui.navigation }}">
+        <a href="{{ home | relative_url }}"{% if page.section_path == '/' %} aria-current="page"{% endif %}>{{ ui.work }}</a>
+        <a href="{{ home | append: 'about/' | relative_url }}"{% if page.section_path == '/about/' %} aria-current="page"{% endif %}>{{ ui.about }}</a>
+        <a class="contact-link" href="{{ home | append: 'contact/' | relative_url }}"{% if page.section_path == '/contact/' %} aria-current="page"{% endif %}>{{ ui.contact }}</a>
+        <details class="language-menu">
+          <summary aria-label="{{ ui.language }} · {{ locale | upcase }}">{{ locale | upcase }}</summary>
+          <div>
+            {% for language in site.data.languages.languages %}
+              {% assign code = language[0] %}
+              {% assign root = '/' | append: code | append: '/' %}
+              <a lang="{{ code }}" data-language="{{ code }}" href="{{ page.links[code] | default: root | relative_url }}"{% if code == locale %} aria-current="true"{% endif %}>{{ language[1] }}</a>
+            {% endfor %}
+          </div>
+        </details>
+        <button class="appearance-toggle" type="button" aria-label="{{ ui.light }}" aria-pressed="false" title="{{ ui.light }}" hidden>
           <span aria-hidden="true">☀</span>
         </button>
       </nav>
     </div>
   </header>
   <main class="shell">{{ content }}</main>
-  <footer class="shell footer"><span>{{ site.title | escape }}</span><div><a href="{{ '/contact/' | relative_url }}">Contact</a><a href="{{ '/about/#photo-credits' | relative_url }}">Image credits</a></div></footer>
+  <footer class="shell footer"><span>{{ site.title | escape }}</span><div><a href="{{ home | append: 'contact/' | relative_url }}">{{ ui.contact }}</a><a href="{{ home | append: 'about/#photo-credits' | relative_url }}">{{ ui.credits }}</a></div></footer>
   {% include viewer.html %}
 </body>
 </html>

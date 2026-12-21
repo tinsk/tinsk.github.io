@@ -1,16 +1,17 @@
 ---
 layout: default
 ---
+{% include language.html %}
 <article class="entry">
   {% if page.title %}<h1>{{ page.title | escape }}</h1>{% endif %}
   <div class="prose">
-    {% if page.permalink == '/contact/' %}
+    {% if page.section_path == '/contact/' %}
       {% assign email = page.email | default: site.booking_email %}
-      <p>For bookings, availability, and creative collaborations, email <a href="mailto:{{ email | escape }}">{{ email | escape }}</a>.</p>
+      <p>{{ ui.booking }} <a href="mailto:{{ email | escape }}">{{ email | escape }}</a>.</p>
       {% if site.booking_email_placeholder and email == site.booking_email %}
-        <p><em>Sample booking address. Replace it with your own before publishing.</em></p>
+        <p><em>{{ ui.placeholder }}</em></p>
       {% endif %}
     {% endif %}
-    {{ content }}
+    <div lang="{{ page.content_language | default: locale }}">{{ content }}</div>
   </div>
 </article>

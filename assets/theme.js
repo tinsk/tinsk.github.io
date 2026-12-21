@@ -1,3 +1,20 @@
+const languageMenu = document.querySelector('.language-menu');
+languageMenu.addEventListener('click', event => {
+  const link = event.target.closest('[data-language]');
+  if (!link) return;
+  try { localStorage.setItem('afterlight-language', link.dataset.language); } catch {}
+  link.hash = location.hash;
+});
+document.addEventListener('click', event => {
+  if (!languageMenu.contains(event.target)) languageMenu.open = false;
+});
+languageMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    languageMenu.open = false;
+    languageMenu.querySelector('summary').focus();
+  }
+});
+
 const appearanceToggle = document.querySelector('.appearance-toggle');
 const root = document.documentElement;
 appearanceToggle.setAttribute('aria-pressed', root.dataset.appearance === 'light');
@@ -47,8 +64,8 @@ function showSlide() {
   video.hidden = !isVideo;
   if (isVideo) {
     video.poster = slide.poster || '';
-    video.setAttribute('aria-label', slide.alt || 'Video');
-    videoStatus.textContent = 'Loading video…';
+    video.setAttribute('aria-label', slide.alt || viewer.dataset.video);
+    videoStatus.textContent = viewer.dataset.loading;
     videoStatus.classList.add('is-loading');
     videoStatus.hidden = false;
     video.src = slide.src;
@@ -107,7 +124,7 @@ if (typeof viewer.showModal === 'function') {
     }
     const description = photo.closest('figure')?.querySelector('figcaption')?.textContent.trim();
     opener.setAttribute('aria-haspopup', 'dialog');
-    opener.setAttribute('aria-label', photo.alt ? `View photo: ${photo.alt}` : 'View photo');
+    opener.setAttribute('aria-label', photo.alt ? `${viewer.dataset.photo}: ${photo.alt}` : viewer.dataset.photo);
     opener.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
@@ -130,7 +147,7 @@ if (typeof viewer.showModal === 'function') {
   video.addEventListener('error', () => {
     if (!video.error) return;
     videoStatus.classList.remove('is-loading');
-    videoStatus.textContent = 'Video could not be loaded.';
+    videoStatus.textContent = viewer.dataset.error;
     videoStatus.hidden = false;
   });
   image.addEventListener('click', event => {

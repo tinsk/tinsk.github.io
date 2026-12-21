@@ -1,0 +1,30 @@
+work: Work
+about: About
+contact: Contact
+navigation: Main navigation
+language: Language
+light: Light mode
+credits: Image credits
+intro: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+book: Book a shoot
+explore: Explore the work
+selected: Selected work
+filter: Filter work
+all: All
+empty: No entries in this category yet.
+slideshow: Slideshow
+set: Photo set
+video: Video
+single: Single frame
+notes: Field notes
+back: Back to work
+close: Close viewer
+previous: Previous slide
+next: Next slide
+loading: Loading video…
+error: Video could not be loaded.
+view_photo: View photo
+booking: For bookings, availability, and creative collaborations, email
+placeholder: Sample booking address. Replace it with your own before publishing.
+fallback: 'Original language:'
+months: [January, February, March, April, May, June, July, August, September, October, November, December]

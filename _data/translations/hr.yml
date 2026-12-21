@@ -1,0 +1,30 @@
+work: Radovi
+about: O meni
+contact: Kontakt
+navigation: Glavni izbornik
+language: Jezik
+light: Svijetla tema
+credits: Izvori fotografija
+intro: Modna i koncertna fotografija, filmske recenzije i zapisi iz dnevnika.
+book: Dogovori snimanje
+explore: Pogledaj radove
+selected: Odabrani radovi
+filter: Filtriraj radove
+all: Sve
+empty: Još nema objava u ovoj kategoriji.
+slideshow: Projekcija
+set: Serija fotografija
+video: Video
+single: Fotografija
+notes: Bilješke
+back: Natrag na radove
+close: Zatvori preglednik
+previous: Prethodni slajd
+next: Sljedeći slajd
+loading: Učitavanje videozapisa…
+error: Videozapis se nije mogao učitati.
+view_photo: Prikaži fotografiju
+booking: Za rezervacije, slobodne termine i kreativnu suradnju pišite na
+placeholder: Ovo je ogledna adresa. Prije objave zamijenite je vlastitom adresom.
+fallback: 'Jezik izvornika:'
+months: [siječnja, veljače, ožujka, travnja, svibnja, lipnja, srpnja, kolovoza, rujna, listopada, studenoga, prosinca]

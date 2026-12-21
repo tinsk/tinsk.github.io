@@ -48,7 +48,7 @@ Set `booking_email` to your address and `booking_email_placeholder` to `false` i
 
 Open `/admin/` in a browser. For local editing, run `bundle exec jekyll serve`, visit `http://localhost:4000/admin/` in Chrome or Edge, choose **Work with Local Repository**, and select the project root. Local saves write files on disk. Use GitHub sign-in for the online draft and publishing workflow.
 
-Choose **Posts** to create or edit an entry. Pick a category and set the publication date. For a written article use the Article field and leave the slideshow lists empty. **Insert → Captioned photo** uses the site's CDN-aware photo include. The built-in file picker uploads to the repository under `assets/photos`. Existing photo collections and mixed slideshows have separate lists. **Pages** contains About and Contact. The optional booking email on Contact overrides the site default.
+Choose **English originals** or **Croatian originals** to create or edit an entry. Pick a category and set the publication date. For a written article use the Article field and leave the slideshow lists empty. **Insert → Captioned photo** uses the site's CDN-aware photo include. The built-in file picker uploads to the repository under `assets/photos`. Existing photo collections and mixed slideshows have separate lists. **Pages** contains About and Contact. The optional booking email on Contact overrides the site default.
 
 ### GitHub sign-in
 
@@ -62,3 +62,43 @@ For the **Sign In with GitHub** button, deploy the [Sveltia CMS Authenticator](h
 4. Sign in with an account that can write to the repository. Saving drafts uses branches and pull requests. Publishing merges into `main`, triggering the existing Pages workflow. Drafts in a public repository are publicly readable.
 
 The local editor distribution in `admin/sveltia/` comes from `@sveltia/cms` 5.15.0 (MIT). For upgrades, copy the package's browser build from `dist/` and its license. Rename the `_shared-module` prefix to `shared-module` in filenames and JS imports so Jekyll copies every chunk. Verify with `diff -qr admin _site/admin` after building.
+
+## Stage 1 · English and Croatian
+
+Start Jekyll with `bundle exec jekyll serve`. Restart any server that predates the language generator. The GitHub Actions build runs the same generator in `_plugins/languages.rb`. Use the repository's Actions deployment since the generator needs Jekyll plugins enabled.
+
+- Open `/en/` or `/hr/` to choose a language explicitly. The root uses the saved choice, then browser preferences, then English. Existing article URLs continue to work.
+- In Sveltia, choose **English originals** or **Croatian originals** according to the language you are writing in. Open an existing post in its original collection to add a translation. Use the language control above the editor to enable the other language and edit it. Publishing just the original makes it available on both sides. A draft translation stays on its work branch until publication.
+- Use **Pages** for About and Contact. Under **Settings → Categories**, edit the English and Croatian display names. Keep the category key stable. Empty Croatian labels use the English name.
+- English originals live in `_posts/`. Croatian originals live in `hr/_posts/`. Sveltia creates the latter folder when needed. A translation sits beside the original, e.g. `2026-12-11-nosferatu.hr.md` or `2026-12-11-zagreb.en.md`. Keep the original date and filename stem. The filename stem after the date must be unique across both collections and cannot be `about` or `contact`.
+- One original and its translations share the article URL suffix, date, category, visibility, cover, gallery order and file paths. Edit the media list in the original pane. Translate each slide's captions and alt text. An untranslated article uses the original content and canonical URL. Only actual language versions are advertised as search alternates.
+- To add another language, add its code and name in `_data/languages.yml`, copy and translate `_data/translations/en.yml` to a matching locale file, and extend the locale arrays in `admin/config.yml`. Add a category field such as `label_de` alongside `label_hr`. For original posts in the new language, copy the Croatian collection override with the new folder, name and default locale. Add a date format in `_includes/date.html` if needed. Build and verify both directions before publishing.
+
+## Stage 2 · Google Cloud Translation in Sveltia
+
+The CMS already has the translation controls. This workflow generates editable suggestions on demand. Only the editor needs Google access. The public website serves static pages.
+
+### Prepare Google Cloud
+
+1. Sign in to the [Google Cloud console](https://console.cloud.google.com/projectcreate) and create a project such as Afterlight translations. Select that project in the top bar. Link an active billing account in **Billing**. Google requires billing even for usage covered by the monthly credit. [Project setup](https://cloud.google.com/translate/docs/setup)
+2. Open the [Cloud Translation API](https://console.cloud.google.com/apis/library/translate.googleapis.com) and click **Enable**. Sveltia uses the Basic v2 translation API with an API key. [Authentication](https://docs.cloud.google.com/translate/docs/authentication)
+3. Under **APIs & Services → Credentials**, click **Create credentials → API key**. Give the key a descriptive name for the editor and device, then open its restrictions. Use a standard API key. [Credentials](https://console.cloud.google.com/apis/credentials)
+4. Under **Application restrictions**, select **Websites**. Add `https://zoadev.com/*` for the deployed editor. Use the actual hostname if it changes. Browsers may send only the origin to Google, so a restriction to the admin path alone can reject legitimate requests. For local testing, use a separate key restricted to `http://localhost:4000/*` and open the editor using that exact hostname and port.
+5. Under **API restrictions**, choose **Restrict key**, select **Cloud Translation API**, and save. Allow a few minutes for changes to propagate. Copy the key for the next step. Keep it out of Git, the public admin config and the Jekyll build. Website restrictions limit browser use, but a browser key is visible to the person using it. [Google key restrictions](https://docs.cloud.google.com/docs/authentication/api-keys)
+6. Review **APIs & Services → Cloud Translation API → Quotas & System Limits**. For a low-volume portfolio, consider a project quota of 15,000 general-model characters per day where adjustable. This is at most 465,000 characters in 31 days. Google currently credits the first 500,000 standard NMT characters per month and charges $20 per million at the next tier. Check other projects sharing the billing account and set a billing alert. Alerts alone do not cap usage. [Pricing](https://cloud.google.com/translate/pricing) · [Quotas](https://docs.cloud.google.com/translate/quotas)
+
+### Translate and review a post
+
+1. Open `/admin/` and sign in. For a first test, open **English originals → Nosferatu**. Open the language menu above the form and enable Croatian. Choose English as source and Croatian as target. For a Croatian original, open **Croatian originals** and reverse the languages.
+2. In the **target** pane, click the translation icon next to the three-dot menu on **Title**. Choose **Google Cloud Translation** and paste the restricted key when prompted. Sveltia stores it locally in that browser. Repeat setup on a different device or browser profile. You can also manage the key and preferred service in Sveltia settings. The selected text is sent to Google.
+3. Check that the title is translated into the intended language. Use the pane-level translation button to fill empty fields. A field-level action can replace existing text, so use it only when you want to regenerate that particular field. [Sveltia translation controls](https://sveltiacms.app/docs/integrations/ai/translation)
+4. Review the title, summary, article, slide captions and alt text. Check Croatian grammar, names, quotes and film titles. Inspect captioned photo blocks and links in Markdown view for damaged Liquid tags or changed paths. Verify that media, category keys and dates still match. Use a draft to test before publishing.
+5. Save the draft. With GitHub editorial workflow the live site continues serving the published version. After review, mark the draft ready and publish. Wait for the Pages build, then check both language URLs, the article switcher, the gallery and the category listing. A local-repository session writes to local files and requires a separate Git commit and push.
+6. If the original changes later, open the translated fields and revise the affected parts manually or retranslate those fields individually. This setup does not monitor edits or automatically publish machine translations.
+
+### Troubleshooting
+
+- Missing translation control — open a multilingual post or page, enable the second language, and select a translatable field. Shared fields such as media paths are intentionally read-only in a translation.
+- Invalid key or 403 — check the selected Google project, billing, API enablement, key restrictions, actual editor origin, and quota usage. Check the browser network response for a referrer or quota error.
+- Only some fields translate — the pane action skips populated fields. Try the individual field control. Break a long review into smaller sections if a request exceeds the API limit.
+- To revoke access, disable or delete the key under Credentials and remove it from Sveltia settings. Issue a replacement for the affected editor if necessary.

@@ -1,14 +1,18 @@
 ---
 layout: default
 ---
+{% include language.html %}
 <article class="entry">
-  <a class="back" href="{{ '/#work' | relative_url }}">← Back to work</a>
-  <header class="entry-heading">
-    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+  <a class="back" href="{{ home | append: '#work' | relative_url }}">← {{ ui.back }}</a>
+  {% if page.content_language != locale %}
+    <p class="language-note">{{ ui.fallback }} <span lang="{{ page.content_language }}">{{ site.data.languages.languages[page.content_language] }}</span></p>
+  {% endif %}
+  <header class="entry-heading" lang="{{ page.content_language }}">
+    {% include date.html date=page.date %}
     <h1>{{ page.title | escape }}</h1>
     {% if page.summary %}<p>{{ page.summary | escape }}</p>{% endif %}
   </header>
-  <div class="prose" data-article-images>
+  <div class="prose" data-article-images lang="{{ page.content_language }}">
     {% assign slides = page.media | default: page.photos %}
     {% for slide in slides %}
       {% if slide.type == 'video' %}

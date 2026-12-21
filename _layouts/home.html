@@ -1,44 +1,46 @@
 ---
 layout: default
 ---
+{% include language.html %}
 <section class="intro">
   <img class="intro-image" src="{% include media-url.html src='/assets/photos/regards_et_partages-spiral-staircase-10580026_1920.jpg' %}" alt="" width="1920" height="1536" fetchpriority="high">
   <div class="intro-copy">
     <h1>{{ site.title | escape }}</h1>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    <p>{{ ui.intro }}</p>
     <div class="intro-actions">
-      <a class="booking-button" href="{{ '/contact/' | relative_url }}">Book a shoot <span aria-hidden="true">↗</span></a>
-      <a class="work-link" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+      <a class="booking-button" href="{{ home | append: 'contact/' | relative_url }}">{{ ui.book }} <span aria-hidden="true">↗</span></a>
+      <a class="work-link" href="#work">{{ ui.explore }} <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
 <section id="work" aria-labelledby="latest">
   <div class="feed-heading">
-    <h2 id="latest">Selected work</h2>
-    <div class="filters" role="group" aria-label="Filter work" hidden>
-      <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <h2 id="latest">{{ ui.selected }}</h2>
+    <div class="filters" role="group" aria-label="{{ ui.filter }}" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">{{ ui.all }}</button>
+      {% assign label_key = "label_" | append: locale %}
       {% for category in site.data.categories.items %}
-        <button type="button" data-filter="{{ category.value | escape }}" aria-pressed="false">{{ category.label | escape }}</button>
+        <button type="button" data-filter="{{ category.value | escape }}" aria-pressed="false">{{ category[label_key] | default: category.label | escape }}</button>
       {% endfor %}
     </div>
   </div>
   <div class="feed">
-    {% for post in site.posts %}
+    {% for post in page.entries %}
       {% if post.portfolio_hidden %}{% continue %}{% endif %}
       {% assign slides = post.media | default: post.photos %}
       {% assign count = slides | size %}
       {% assign first = slides.first %}
       {% assign cover = first.src | default: post.cover %}
       {% if first.type == 'video' %}{% assign cover = first.poster | default: post.cover %}{% endif %}
-      {% capture label %}{% if count > 1 %}{% if post.media %}Slideshow{% else %}Photo set{% endif %}{% elsif first.type == 'video' %}Video{% elsif count == 1 %}Single frame{% else %}Field notes{% endif %}{% endcapture %}
-      <article class="card" data-kind="{{ post.section | default: 'journal' | escape }}">
+      {% capture label %}{% if count > 1 %}{% if post.media %}{{ ui.slideshow }}{% else %}{{ ui.set }}{% endif %}{% elsif first.type == 'video' %}{{ ui.video }}{% elsif count == 1 %}{{ ui.single }}{% else %}{{ ui.notes }}{% endif %}{% endcapture %}
+      <article lang="{{ post.content_language }}" class="card" data-kind="{{ post.section | default: 'journal' | escape }}">
         <a class="card-link" href="{{ post.url | relative_url }}"{% if count > 0 %} data-gallery aria-haspopup="dialog"{% endif %}>
           <div class="card-image{% unless cover %} no-cover{% endunless %}">
             {% if cover %}<img src="{% include media-url.html src=cover %}" alt="" {% unless forloop.first %}loading="lazy"{% endunless %}>{% endif %}
             <span class="card-type">{{ post.label | default: label | escape }}{% if count > 1 %} · {{ count }}{% endif %}</span>
             <span class="card-arrow" aria-hidden="true">↗</span>
             <div class="card-copy">
-              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+              {% include date.html date=post.date %}
               <h3>{{ post.title | escape }}</h3>
               <p>{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 145 | escape }}</p>
             </div>
@@ -54,5 +56,5 @@ layout: default
       </article>
     {% endfor %}
   </div>
-  <p data-empty hidden>No entries in this category yet.</p>
+  <p data-empty hidden>{{ ui.empty }}</p>
 </section>

@@ -207,3 +207,13 @@ time { color: var(--muted); font-size: .73rem; letter-spacing: .08em; text-trans
   .viewer-video-status.is-loading::before { animation: none; }
   .card-image img, .card-copy, .card-type, .card-arrow { transition: none; }
 }
+
+.language-menu { position: relative; font-size: .83rem; }
+.language-menu summary { cursor: pointer; padding: .7rem .25rem; }
+.language-menu div { position: absolute; right: 0; z-index: 3; background: var(--paper); border: 1px solid var(--line); }
+.language-menu a { display: block; padding: .7rem 1rem; }
+.language-note { color: var(--muted); font-size: .9rem; }
+@media (max-width: 470px) {
+  .masthead-inner { flex-direction: column; padding-top: .75rem; }
+  nav { width: 100%; justify-content: space-between; gap: .25rem; }
+}

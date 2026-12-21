@@ -1,0 +1,8 @@
+{%- assign month = include.date | date: "%m" | minus: 1 -%}
+<time lang="{{ locale }}" datetime="{{ include.date | date_to_xmlschema }}">
+  {%- if locale == 'hr' -%}
+    {{ include.date | date: "%-d." }} {{ ui.months[month] }} {{ include.date | date: "%Y." }}
+  {%- else -%}
+    {{ ui.months[month] }} {{ include.date | date: "%-d, %Y" }}
+  {%- endif -%}
+</time>

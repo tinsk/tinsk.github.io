@@ -1,0 +1,4 @@
+default: en
+languages:
+  en: English
+  hr: Hrvatski
