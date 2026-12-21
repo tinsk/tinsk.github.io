@@ -3,3 +3,7 @@ _site
 .jekyll-cache
 .jekyll-metadata
 vendor
+_workers/upload-auth/.dev.vars*
+_workers/upload-auth/.env*
+_workers/upload-auth/.wrangler/
+_workers/upload-auth/node_modules/

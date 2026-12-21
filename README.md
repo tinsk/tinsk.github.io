@@ -50,7 +50,40 @@ Open `/admin/` in a browser. For local editing, run `bundle exec jekyll serve`, 
 
 Choose **English originals** or **Croatian originals** to create or edit an entry. Pick a category and set the publication date. For a written article use the Article field and leave the slideshow lists empty. **Insert → Captioned photo** uses the site's CDN-aware photo include. **Pages** contains About and Contact. The optional booking email on Contact overrides the site default.
 
-### Photography workflow with ImageKit
+### Direct media uploads (Stage 2.1)
+
+Direct uploads are optional. Until you configure the authorization Worker, the existing Sveltia picker stays active. The Worker issues short-lived [ImageKit upload credentials](https://imagekit.io/docs/integration/javascript). Photos and videos travel directly from the browser to ImageKit. Editors can still use **Media library** for existing assets.
+
+#### One-time setup
+
+1. Confirm the GitHub Actions variable `IMAGE_CDN` points to your public ImageKit delivery root, e.g. `https://ik.imagekit.io/your_id/`. For a custom domain also set `imagekit_endpoint` in `_config.yml` to the corresponding ImageKit root. The root must serve the Media Library's `/photos` and `/videos` folders directly.
+2. In `_workers/upload-auth/wrangler.toml`, set `EDITOR_ORIGIN` to the exact origin hosting the editor, including the scheme and any port. The default is `https://zoadev.com`. Omit `/admin/` and the trailing slash.
+3. Get the public and private keys for this account from ImageKit's developer settings. Generate a separate high-entropy `UPLOAD_SECRET` with a password manager (at least 32 random ASCII characters). This shared passphrase authorizes uploads independently of GitHub. Give **only this passphrase** to trusted editors via a secure channel. Anyone with it can request upload grants. Rotate it when access changes.
+4. With Node.js and npm installed, run the following in PowerShell or a terminal from the project root. Wrangler prompts for each value privately. The Worker rejects upload requests until all three [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/) are set.
+
+```sh
+cd _workers/upload-auth
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put IMAGEKIT_PRIVATE_KEY
+npx wrangler secret put IMAGEKIT_PUBLIC_KEY
+npx wrangler secret put UPLOAD_SECRET
+```
+
+5. Copy the HTTPS Worker URL printed by Wrangler into the existing `upload_auth_url` setting in `_config.yml`, e.g. `upload_auth_url: "https://afterlight-upload-auth.your-account.workers.dev"`. Only the URL belongs there. Keep all secrets out of the site, GitHub and the browser code. Publish the site and reload `/admin/`. Clear the setting to return to the original picker.
+6. Verify with a small draft. Upload a photo and a short MP4, select a poster, add alt text, reorder, save and reopen. Check that the draft contains `/assets/photos/…` and `/assets/videos/…`. An authorization network error usually means the Worker URL or editor origin is incorrect. A 503 indicates missing configuration or a short passphrase.
+
+For local integration testing use a separate Worker with `EDITOR_ORIGIN` matching the local Jekyll origin, and set both the public delivery URL and Worker URL in a local Jekyll override. To run the Worker unit tests from the project root use `node --test _workers/upload-auth/worker.test.mjs` with Node 22.16 or newer.
+
+#### Editing
+
+- **Slideshow** accepts a batch of photos and videos dropped together or chosen from a file picker. **Photo collection** accepts stills. Use one list. The first upload after a page load prompts for the upload passphrase, held in memory until reload. Reload the tab after signing out on a shared device.
+- Uploads run in selection order. A failure pauses the queue. Choose **Retry** or **Skip file**. Let the queue finish before saving or leaving. Removing a slide or discarding a draft does not delete uploaded files.
+- Drag the ☰ handle or use the up and down buttons. Add alternative text and an optional caption. Upload a still for each video poster. For broad playback support use H.264 MP4. Files are uploaded as supplied, without transcoding.
+- Use **Article cover** for a written post. In the rich text editor choose **Insert → Captioned photo** and drop a photo into the block. The ordinary Markdown image button still uses Sveltia’s standard picker.
+- The upload UI lives in `admin/components/uploads.js`. The ImageKit adapter in `admin/providers/imagekit.js` returns the delivery URL. The editor converts it to a portable path on save. Sveltia's custom fields use a local Immutable.js 5.2.1 module (MIT) via the import map in `admin/index.html`. Check the mapped version when upgrading Sveltia.
+
+### Photography workflow with the original ImageKit picker
 
 1. Set **GitHub → Settings → Secrets and variables → Actions → Variables → IMAGE_CDN** to the public delivery root, for example `https://ik.imagekit.io/your_id/`. Redeploy the site. The editor detects this domain and opens ImageKit by default. Keep existing files at the same relative paths, including the intro photo.
 2. For a custom delivery domain, set `imagekit_endpoint` in `_config.yml` to the public ImageKit URL that the picker returns. Both roots must point to the same folder. This option also enables ImageKit during local development. To preview uploads on the local site, set `image_cdn` to the remote root too and restart Jekyll. With only `/assets/` configured, the CMS retains the local repository picker.
@@ -59,7 +92,7 @@ Choose **English originals** or **Croatian originals** to create or edit an entr
 5. Keep one item for a standalone post, or add more and drag them or use the up/down arrows to reorder. Existing **Photo collection** entries work the same way for stills. Use only one list per post. Edit order and files in the original language and translate the text separately.
 6. Save a draft, reopen it to check the previews, then publish. ImageKit uploads happen immediately. Discarding a draft or removing a slide leaves the remote file in place.
 
-The [ImageKit widget](https://sveltiacms.app/docs/media/imagekit) uses each editor’s ImageKit session. Give editors upload access and allow third-party cookies for the widget if sign-in fails. No ImageKit API key goes in the repository or GitHub Actions. GitHub sign-in remains separate.
+The [ImageKit widget](https://sveltiacms.app/docs/media/imagekit) uses each editor’s ImageKit session. Give editors upload access and allow third-party cookies for the widget if sign-in fails. The original picker needs no API keys. GitHub sign-in remains separate.
 
 The editor converts URLs beneath the configured roots to `/assets/…` on save and expands them for previews. Unrelated external URLs stay absolute. To switch delivery providers, copy the folder tree, change `IMAGE_CDN` and redeploy. Configure the new upload library in `admin/editor.js` if you also leave ImageKit. The editor uses a local copy of js-yaml (MIT) to read YAML front matter before resolving previews.
 

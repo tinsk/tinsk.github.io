@@ -1,0 +1,37 @@
+.upload-gallery, .upload-slide, .upload-field, .upload-unlock form {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+.upload-slide, .upload-drop, .upload-unlock {
+  border: 1px solid #8888;
+  border-radius: .5rem;
+  padding: .8rem;
+  overflow-wrap: anywhere;
+}
+.upload-drop { border-style: dashed; text-align: center; }
+:is(.upload-field,.upload-gallery,.upload-unlock) button {
+  color: inherit;
+  background: #8882;
+  padding: .45rem .7rem;
+  border: 1px solid #8886;
+  border-radius: .4rem;
+  margin: .2rem;
+  cursor: pointer;
+}
+:is(.upload-field,.upload-gallery,.upload-unlock) button:hover { background: #8885; }
+.upload-slide [draggable] { cursor: grab; padding: .5rem; }
+:is(.upload-field,.upload-slide) :is(img,video) {
+  width: 100%; max-height: 12rem; object-fit: contain;
+}
+:is(.upload-slide,.upload-unlock) :is(input,textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  color: inherit;
+  background: #8881;
+  padding: .5rem;
+  border: 1px solid #8888;
+  border-radius: .3rem;
+}
+.upload-unlock { margin: auto; background: #211e25; color: white; }
+.upload-unlock::backdrop { background: #000a; }

@@ -6,12 +6,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="./uploads.css">
+  <script type="importmap">
+    {"imports":{"https://unpkg.com/immutable@5.2.1/dist/immutable.es.js":"./immutable.es.js"}}
+  </script>
   <title>Afterlight editor</title>
 </head>
 <body>
   <script>window.CMS_MANUAL_INIT = true;</script>
   <script src="./js-yaml.min.js"></script>
   <script src="./sveltia/sveltia-cms.js"></script>
-  <script src="./editor.js" data-cdn="{{ site.image_cdn | escape }}" data-imagekit="{{ site.imagekit_endpoint | escape }}"></script>
+  <script type="module" src="./editor.js" data-upload="{{ site.upload_auth_url | escape }}" data-cdn="{{ site.image_cdn | escape }}" data-imagekit="{{ site.imagekit_endpoint | escape }}"></script>
 </body>
 </html>

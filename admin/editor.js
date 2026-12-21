@@ -1,9 +1,15 @@
+import { registerUploads, checkUploads } from './components/uploads.js';
+import { imageKitUploader } from './providers/imagekit.js';
+
+const { cdn = '', imagekit, upload } = document.querySelector('script[data-upload]').dataset;
+const endpoint = imagekit || (cdn.startsWith('https://ik.imagekit.io/') ? cdn : '');
+const direct = Boolean(endpoint && upload);
 // Round-trip the Jekyll photo includes used by existing articles.
 CMS.registerEditorComponent({
   id: 'photo',
   label: 'Captioned photo',
   fields: [
-    { name: 'src', label: 'Photo', widget: 'image' },
+    { name: 'src', label: 'Photo', widget: direct ? 'direct_image' : 'image' },
     { name: 'alt', label: 'Alternative text', widget: 'string' },
     { name: 'caption', label: 'Caption', widget: 'string', required: false }
   ],
@@ -17,8 +23,6 @@ CMS.registerEditorComponent({
 
 // ImageKit supplies absolute URLs. Keep them in the editor for remote previews,
 // but store the same paths used by Jekyll's media-url include in every locale.
-const { cdn = '', imagekit } = document.currentScript.dataset;
-const endpoint = imagekit || (cdn.startsWith('https://ik.imagekit.io/') ? cdn : '');
 const root = url => url.replace(/\/+$/, '') + '/';
 const assets = '/assets/';
 
@@ -57,6 +61,23 @@ if (endpoint || cdn.startsWith('https://')) {
     return origin ? assets + src.slice(origin.length) : src;
   };
 
+  if (direct) {
+    registerUploads(imageKitUploader(upload, delivery));
+    const response = await fetch('./config.yml');
+    if (!response.ok) throw new Error('Cannot read editor configuration.');
+    Object.assign(config, jsyaml.load(await response.text()), { load_config_file: false });
+    for (const collection of config.collections) {
+      if (!['posts', 'croatian_posts'].includes(collection.name)) continue;
+      collection.fields = collection.fields.map(field => {
+        if (field.name === 'cover') return { ...field, widget: 'direct_image' };
+        if (!['media', 'photos'].includes(field.name)) return field;
+        const { name, label, required, i18n } = field;
+        return { name, label, required, i18n, widget: 'direct_gallery',
+          hint: name === 'media' ? 'The first photo or video poster is the thumbnail.' : field.hint };
+      });
+    }
+  }
+
   CMS.registerCustomFormat('frontmatter', 'md', {
     fromFile(text) {
       const match = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(text);
@@ -66,6 +87,7 @@ if (endpoint || cdn.startsWith('https://')) {
       return mapMedia({ ...fields, body: text.slice(match[0].length) }, preview);
     },
     toFile(entry, { serialize }) {
+      checkUploads();
       return serialize(mapMedia(structuredClone(entry), portable));
     }
   });
