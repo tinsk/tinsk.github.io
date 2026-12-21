@@ -19,7 +19,7 @@
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true"></span>{{ site.title | escape }}</a>
+      <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-mark" src="{{ '/assets/full-moon.png' | relative_url }}" alt="" width="24" height="24">{{ site.title | escape }}</a>
       <nav aria-label="Main navigation">
         <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Work</a>
         <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>

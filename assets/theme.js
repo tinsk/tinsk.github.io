@@ -17,6 +17,7 @@ const viewer = document.querySelector('.viewer');
 const stage = viewer.querySelector('.viewer-stage');
 const image = viewer.querySelector('.viewer-image');
 const video = viewer.querySelector('.viewer-video');
+const videoStatus = viewer.querySelector('.viewer-video-status');
 const title = viewer.querySelector('#viewer-title');
 const caption = viewer.querySelector('.viewer-caption');
 const position = viewer.querySelector('.viewer-position');
@@ -30,6 +31,8 @@ let trigger;
 let touchStart;
 
 function stopVideo() {
+  videoStatus.hidden = true;
+  video.controls = false;
   if (!video.hasAttribute('src')) return;
   video.pause();
   video.removeAttribute('src');
@@ -45,7 +48,17 @@ function showSlide() {
   if (isVideo) {
     video.poster = slide.poster || '';
     video.setAttribute('aria-label', slide.alt || 'Video');
+    videoStatus.textContent = 'Loading video…';
+    videoStatus.classList.add('is-loading');
+    videoStatus.hidden = false;
     video.src = slide.src;
+    // Request playback during the gesture so it can start once data arrives.
+    video.play().catch(error => {
+      if (error.name === 'NotAllowedError' && viewer.open && !video.hidden) {
+        video.controls = true;
+        videoStatus.hidden = true;
+      }
+    });
   } else {
     image.alt = slide.alt;
     image.src = slide.src;
@@ -60,8 +73,8 @@ function openViewer(items, heading, opener) {
   index = 0;
   trigger = opener;
   title.textContent = heading;
-  showSlide();
   viewer.showModal();
+  showSlide();
   document.documentElement.classList.add('viewer-open');
 }
 
@@ -109,6 +122,17 @@ if (typeof viewer.showModal === 'function') {
   close.addEventListener('click', () => viewer.close());
   previous.addEventListener('click', () => moveSlide(-1));
   next.addEventListener('click', () => moveSlide(1));
+  video.addEventListener('canplay', () => {
+    if (video.readyState < video.HAVE_FUTURE_DATA) return;
+    video.controls = true;
+    videoStatus.hidden = true;
+  });
+  video.addEventListener('error', () => {
+    if (!video.error) return;
+    videoStatus.classList.remove('is-loading');
+    videoStatus.textContent = 'Video could not be loaded.';
+    videoStatus.hidden = false;
+  });
   image.addEventListener('click', event => {
     if (slides.length < 2 || event.pointerType === 'touch' || !image.naturalWidth) return;
 

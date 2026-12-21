@@ -42,8 +42,7 @@ img { display: block; max-width: 100%; }
 .masthead { border-bottom: 1px solid var(--line); }
 .masthead-inner { min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font: 2rem/1 var(--display); text-decoration: none; }
-.brand-mark { width: 15px; aspect-ratio: 1; border: 1px solid var(--metal); transform: rotate(45deg); position: relative; }
-.brand-mark::after { content: ''; position: absolute; inset: 3px; background: var(--metal); }
+.brand-mark { flex: none; width: 24px; height: auto; border-radius: 50%; }
 nav { display: flex; align-items: center; gap: clamp(.55rem, 2vw, 1.65rem); }
 nav a { font-size: .83rem; color: var(--muted); text-decoration: none; padding-block: .7rem; }
 nav a:hover, nav a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: .4em; }
@@ -169,6 +168,9 @@ time { color: var(--muted); font-size: .73rem; letter-spacing: .08em; text-trans
 .viewer-stage { position: relative; min-height: 0; display: grid; place-items: center; touch-action: pan-y pinch-zoom; }
 .viewer-image { width: 100%; height: 100%; min-height: 0; position: absolute; inset: 0; object-fit: contain; }
 .viewer-video { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.viewer-video-status { position: relative; display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; background: #111e; pointer-events: none; }
+.viewer-video-status.is-loading::before { content: ''; width: 1em; height: 1em; border: 2px solid #ffffff50; border-top-color: currentColor; border-radius: 50%; animation: video-loading .8s linear infinite; }
+@keyframes video-loading { to { transform: rotate(360deg); } }
 .entry-video { display: block; max-width: 100%; }
 .previous, .next { position: absolute; top: 50%; transform: translateY(-50%); }
 .previous { left: 4px; }
@@ -186,8 +188,8 @@ time { color: var(--muted); font-size: .73rem; letter-spacing: .08em; text-trans
 @media (max-width: 600px) {
   .shell { width: calc(100% - 32px); }
   .masthead-inner { min-height: 62px; gap: .5rem; }
-  .brand { font-size: 1.6rem; }
-  .brand-mark { display: none; }
+  .brand { gap: .35rem; font-size: 1.6rem; }
+  .brand-mark { width: 17px; }
   nav .contact-link { padding-inline: .48rem; }
   .appearance-toggle { width: 32px; }
   .intro { align-items: end; min-height: 464px; margin-block: 16px 30px; }
@@ -202,5 +204,6 @@ time { color: var(--muted); font-size: .73rem; letter-spacing: .08em; text-trans
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .viewer-video-status.is-loading::before { animation: none; }
   .card-image img, .card-copy, .card-type, .card-arrow { transition: none; }
 }
