@@ -3,5 +3,14 @@ layout: default
 ---
 <article class="entry">
   {% if page.title %}<h1>{{ page.title | escape }}</h1>{% endif %}
-  <div class="prose">{{ content }}</div>
+  <div class="prose">
+    {% if page.permalink == '/contact/' %}
+      {% assign email = page.email | default: site.booking_email %}
+      <p>For bookings, availability, and creative collaborations, email <a href="mailto:{{ email | escape }}">{{ email | escape }}</a>.</p>
+      {% if site.booking_email_placeholder and email == site.booking_email %}
+        <p><em>Sample booking address. Replace it with your own before publishing.</em></p>
+      {% endif %}
+    {% endif %}
+    {{ content }}
+  </div>
 </article>

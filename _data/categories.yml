@@ -1,0 +1,9 @@
+items:
+  - label: Fashion
+    value: fashion
+  - label: Concerts
+    value: concerts
+  - label: Reviews
+    value: reviews
+  - label: Journal
+    value: journal

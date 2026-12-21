@@ -17,10 +17,9 @@ layout: default
     <h2 id="latest">Selected work</h2>
     <div class="filters" role="group" aria-label="Filter work" hidden>
       <button type="button" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" data-filter="fashion" aria-pressed="false">Fashion</button>
-      <button type="button" data-filter="concerts" aria-pressed="false">Concerts</button>
-      <button type="button" data-filter="reviews" aria-pressed="false">Film reviews</button>
-      <button type="button" data-filter="journal" aria-pressed="false">Journal</button>
+      {% for category in site.data.categories.items %}
+        <button type="button" data-filter="{{ category.value | escape }}" aria-pressed="false">{{ category.label | escape }}</button>
+      {% endfor %}
     </div>
   </div>
   <div class="feed">
