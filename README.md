@@ -148,3 +148,17 @@ The CMS already has the translation controls. This workflow generates editable s
 - Invalid key or 403 — check the selected Google project, billing, API enablement, key restrictions, actual editor origin, and quota usage. Check the browser network response for a referrer or quota error.
 - Only some fields translate — the pane action skips populated fields. Try the individual field control. Break a long review into smaller sections if a request exceeds the API limit.
 - To revoke access, disable or delete the key under Credentials and remove it from Sveltia settings. Issue a replacement for the affected editor if necessary.
+
+### Importing Instagram photo posts
+
+Use the [Instagram API with Facebook Login](https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api) to import from public professional accounts through Business Discovery. You need a Meta app, a linked professional Instagram account and Facebook Page, and an access token with the app's required permissions. Use your connected Instagram account ID and the Graph API version configured for your app. Public personal profiles are outside Business Discovery's coverage.
+
+Set `META_ACCESS_TOKEN` in your shell. For the deployed site, also set `IMAGEKIT_PRIVATE_KEY` locally and run the importer with `--imagekit`. Keep both credentials out of Git. Replace the sample account and version in this command.
+
+```sh
+python _scripts/import_instagram.py example_profile --account-id 123456789 --api-version v25.0 --imagekit
+```
+
+The importer checks the latest three posts, skips previously imported entries and video-only posts, and keeps the image order in mixed carousels. Without `--imagekit`, images go into `assets/photos/` for local preview. With it, images go into ImageKit's `/afterlight/photos/` by default. Change the root with `--imagekit-folder` if your delivery URL uses a different folder.
+
+Run it for photos you have permission to publish. Review the generated Markdown in `_posts/`, add descriptive alt text, then commit when ready. Each run checks the current three latest posts. The script stops on HTTP 429 without retrying.
