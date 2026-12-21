@@ -8,7 +8,7 @@ const delivery = root(cdn.startsWith('https://') ? cdn : endpoint);
 let uploader;
 if (endpoint && upload) {
   try {
-    uploader = imageKitUploader(upload, delivery);
+    uploader = imageKitUploader(upload, delivery, endpoint);
   } catch (error) {
     console.warn('Invalid upload_auth_url. Using the media library instead.', error);
   }

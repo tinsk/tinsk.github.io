@@ -20,7 +20,15 @@ function password() {
   });
 }
 
-export function imageKitUploader(authURL, delivery) {
+export function imageKitUploader(authURL, delivery, endpoint = delivery) {
+  // On ik.imagekit.io the first segment is the account ID. The remaining
+  // path is the Media Library folder already included in the delivery URL.
+  const library = new URL(endpoint);
+  const segments = library.pathname.split('/').filter(Boolean);
+  if (library.hostname === 'ik.imagekit.io') segments.shift();
+  const base = segments.map(segment => '/' + decodeURIComponent(segment)).join('');
+
+
   // Accept a bare workers.dev hostname copied from the Cloudflare dashboard.
   const address = authURL.trim();
   const url = new URL(/^[a-z0-9.-]+\.workers\.dev\/?$/i.test(address) ? 'https://' + address : address);
@@ -47,7 +55,7 @@ export function imageKitUploader(authURL, delivery) {
     const params = {
       token, expire, signature, publicKey, file,
       fileName: file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
-      folder: kind === 'video' ? '/videos' : '/photos',
+      folder: base + (kind === 'video' ? '/videos' : '/photos'),
       useUniqueFileName: 'true'
     };
     for (const [key, value] of Object.entries(params)) form.append(key, value);
@@ -65,7 +73,7 @@ export function imageKitUploader(authURL, delivery) {
       xhr.onload = () => {
         const path = xhr.response?.filePath;
         if (xhr.status >= 200 && xhr.status < 300 && path?.startsWith(params.folder + '/')) {
-          resolve(delivery + path.slice(1));
+          resolve(delivery.replace(/\/+$/, '') + path.slice(base.length));
         } else {
           reject(new Error(xhr.response?.message || 'ImageKit upload failed (' + xhr.status + ').'));
         }

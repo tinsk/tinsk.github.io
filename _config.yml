@@ -6,7 +6,7 @@ baseurl: ""
 url: "https://zoadev.com"
 image_cdn: "/assets/"
 # Optional public ImageKit library URL for local editing or custom delivery domains.
-# imagekit_endpoint: "https://ik.imagekit.io/your_id/"
+# imagekit_endpoint: "https://ik.imagekit.io/your_id/afterlight/"
 # Public URL of the upload authorization Worker. Empty keeps the native picker.
 upload_auth_url: "https://afterlight-upload-auth.dominionweb.workers.dev"
 plugins:
