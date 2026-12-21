@@ -5,6 +5,8 @@ booking_email_placeholder: true
 baseurl: ""
 url: "https://zoadev.com"
 image_cdn: "/assets/"
+# Optional public ImageKit library URL for local editing or custom delivery domains.
+# imagekit_endpoint: "https://ik.imagekit.io/your_id/"
 plugins:
   - jekyll-feed
 defaults:

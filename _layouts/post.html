@@ -17,13 +17,13 @@ layout: default
     {% for slide in slides %}
       {% if slide.type == 'video' %}
         <figure>
-          <video class="entry-video" src="{% include media-url.html src=slide.src %}"{% if slide.poster %} poster="{% include media-url.html src=slide.poster %}"{% endif %} aria-label="{{ slide.alt | escape }}" controls playsinline preload="none"></video>
-          {% if slide.caption %}<figcaption>{{ slide.caption | escape }}</figcaption>{% endif %}
+          <video class="entry-video" src="{% include media-url.html src=slide.src %}"{% if slide.poster and slide.poster != empty %} poster="{% include media-url.html src=slide.poster %}"{% endif %} aria-label="{{ slide.alt | escape }}" controls playsinline preload="none"></video>
+          {% if slide.caption and slide.caption != empty %}<figcaption>{{ slide.caption | escape }}</figcaption>{% endif %}
         </figure>
       {% else %}
         {% include photo.html src=slide.src alt=slide.alt caption=slide.caption %}
       {% endif %}
     {% endfor %}
-    {{ content }}
+    {% include article-content.html %}
   </div>
 </article>

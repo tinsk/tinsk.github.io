@@ -12,6 +12,6 @@ layout: default
         <p><em>{{ ui.placeholder }}</em></p>
       {% endif %}
     {% endif %}
-    <div lang="{{ page.content_language | default: locale }}">{{ content }}</div>
+    <div lang="{{ page.content_language | default: locale }}">{% include article-content.html %}</div>
   </div>
 </article>

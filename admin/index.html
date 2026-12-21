@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,7 +9,9 @@
   <title>Afterlight editor</title>
 </head>
 <body>
+  <script>window.CMS_MANUAL_INIT = true;</script>
+  <script src="./js-yaml.min.js"></script>
   <script src="./sveltia/sveltia-cms.js"></script>
-  <script src="./editor.js"></script>
+  <script src="./editor.js" data-cdn="{{ site.image_cdn | escape }}" data-imagekit="{{ site.imagekit_endpoint | escape }}"></script>
 </body>
 </html>

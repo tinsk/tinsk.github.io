@@ -8,6 +8,8 @@ backend:
 site_url: https://zoadev.com
 app_title: Afterlight
 publish_mode: editorial_workflow
+output:
+  omit_empty_optional_fields: true
 media_folder: assets/photos
 public_folder: /assets/photos
 
@@ -59,12 +61,14 @@ collections:
         i18n: true
         required: false
         collapsed: true
+        allow_reorder: true
+        thumbnail: src
         summary: "{{fields.alt}}"
-        hint: Use this list for a standalone photo, video or mixed slideshow.
+        hint: Add one item per photo or video. Drag items to reorder. The first photo or video poster is the thumbnail.
         fields:
           - {name: type, i18n: duplicate, label: Type, widget: select, options: [photo, video], default: photo}
-          - {name: src, i18n: duplicate, label: File path or URL, widget: string}
-          - {name: poster, i18n: duplicate, label: Video poster path or URL, widget: string, required: false}
+          - {name: src, i18n: duplicate, label: Photo or video, widget: file, accept: "image/*,video/*", hint: "Match Type to the selected file. Upload to photos/ or videos/."}
+          - {name: poster, i18n: duplicate, label: Video poster, widget: image, required: false}
           - {name: alt, i18n: true, label: Alternative text, widget: string}
           - {name: caption, i18n: true, label: Caption, widget: text, required: false}
       - name: photos
@@ -73,7 +77,9 @@ collections:
         i18n: true
         required: false
         collapsed: true
-        hint: For existing photo sets. Use only one slideshow list per post.
+        allow_reorder: true
+        thumbnail: src
+        hint: Drag to reorder photos. Leave this empty when using Slideshow.
         summary: "{{fields.alt}}"
         fields:
           - {name: src, i18n: duplicate, label: Photo, widget: image}

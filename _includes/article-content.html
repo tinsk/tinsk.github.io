@@ -1,0 +1,3 @@
+{%- capture media_root -%}{% include media-url.html src='/assets/' %}{%- endcapture -%}
+{%- assign image_root = '<img src="' | append: media_root -%}
+{{ content | replace: '<img src="/assets/', image_root }}

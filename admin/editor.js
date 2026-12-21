@@ -14,3 +14,61 @@ CMS.registerEditorComponent({
     return `{% include photo.html src="${quote(src)}" alt="${quote(alt)}" caption="${quote(caption)}" %}`;
   }
 });
+
+// ImageKit supplies absolute URLs. Keep them in the editor for remote previews,
+// but store the same paths used by Jekyll's media-url include in every locale.
+const { cdn = '', imagekit } = document.currentScript.dataset;
+const endpoint = imagekit || (cdn.startsWith('https://ik.imagekit.io/') ? cdn : '');
+const root = url => url.replace(/\/+$/, '') + '/';
+const assets = '/assets/';
+
+function mapMedia(entry, convert) {
+  if (entry.cover) entry.cover = convert(entry.cover);
+  for (const list of [entry.media, entry.photos]) {
+    for (const slide of list || []) {
+      if (slide.src) slide.src = convert(slide.src);
+      if (slide.poster) slide.poster = convert(slide.poster);
+    }
+  }
+  if (entry.body) {
+    // Limit changes to image destinations. Leave prose and regular links alone.
+    entry.body = entry.body.replace(
+      /({% include photo\.html src="|!\[[^\]\n]*\]\(<?)([^"\s>]+)/g,
+      (_, prefix, src) => prefix + convert(src)
+    );
+  }
+  return entry;
+}
+
+const config = {};
+if (endpoint) {
+  config.media_libraries = {
+    default: false,
+    imagekit: { url_endpoint: root(endpoint), default: true }
+  };
+}
+
+if (endpoint || cdn.startsWith('https://')) {
+  const delivery = root(cdn.startsWith('https://') ? cdn : endpoint);
+  const origins = [endpoint, delivery].filter(Boolean).map(root).sort((a, b) => b.length - a.length);
+  const preview = src => src.startsWith(assets) ? delivery + src.slice(assets.length) : src;
+  const portable = src => {
+    const origin = origins.find(prefix => src.startsWith(prefix));
+    return origin ? assets + src.slice(origin.length) : src;
+  };
+
+  CMS.registerCustomFormat('frontmatter', 'md', {
+    fromFile(text) {
+      const match = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(text);
+      if (!match || match.index !== 0) return { body: text };
+      // Keep Jekyll timestamps as written, including the author's time zone.
+      const fields = jsyaml.load(match[1], { schema: jsyaml.CORE_SCHEMA }) || {};
+      return mapMedia({ ...fields, body: text.slice(match[0].length) }, preview);
+    },
+    toFile(entry, { serialize }) {
+      return serialize(mapMedia(structuredClone(entry), portable));
+    }
+  });
+}
+
+CMS.init({ config });

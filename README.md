@@ -36,7 +36,7 @@ Photo credits are listed on the site's About page.
 
 Set `image_cdn` in `_config.yml` to the base URL for photos, videos, and their preview images. The default `/assets/` serves them from the Jekyll site. With `https://photos.example.com/`, a post path like `/assets/photos/valley.jpg` loads from `https://photos.example.com/photos/valley.jpg`. Keep the `photos/` and `videos/` paths when uploading files to the CDN.
 
-The GitHub Pages workflow reads the repository Actions variable `IMAGE_CDN` at build time. For images embedded in article bodies, use the photo include above so those URLs also follow the setting.
+The GitHub Pages workflow reads the repository Actions variable `IMAGE_CDN` at build time. Both Markdown images and captioned photo includes follow this setting.
 
 Manage categories in **Settings → Categories** in Sveltia or edit the `items` list in `_data/categories.yml`. Each item has a display name (`label`) and a unique key (`value`) stored as `section` in posts. Publish category changes before assigning new categories. The homepage follows the list order and adds All automatically.
 
@@ -48,7 +48,20 @@ Set `booking_email` to your address and `booking_email_placeholder` to `false` i
 
 Open `/admin/` in a browser. For local editing, run `bundle exec jekyll serve`, visit `http://localhost:4000/admin/` in Chrome or Edge, choose **Work with Local Repository**, and select the project root. Local saves write files on disk. Use GitHub sign-in for the online draft and publishing workflow.
 
-Choose **English originals** or **Croatian originals** to create or edit an entry. Pick a category and set the publication date. For a written article use the Article field and leave the slideshow lists empty. **Insert → Captioned photo** uses the site's CDN-aware photo include. The built-in file picker uploads to the repository under `assets/photos`. Existing photo collections and mixed slideshows have separate lists. **Pages** contains About and Contact. The optional booking email on Contact overrides the site default.
+Choose **English originals** or **Croatian originals** to create or edit an entry. Pick a category and set the publication date. For a written article use the Article field and leave the slideshow lists empty. **Insert → Captioned photo** uses the site's CDN-aware photo include. **Pages** contains About and Contact. The optional booking email on Contact overrides the site default.
+
+### Photography workflow with ImageKit
+
+1. Set **GitHub → Settings → Secrets and variables → Actions → Variables → IMAGE_CDN** to the public delivery root, for example `https://ik.imagekit.io/your_id/`. Redeploy the site. The editor detects this domain and opens ImageKit by default. Keep existing files at the same relative paths, including the intro photo.
+2. For a custom delivery domain, set `imagekit_endpoint` in `_config.yml` to the public ImageKit URL that the picker returns. Both roots must point to the same folder. This option also enables ImageKit during local development. To preview uploads on the local site, set `image_cdn` to the remote root too and restart Jekyll. With only `/assets/` configured, the CMS retains the local repository picker.
+3. In **/admin/** open a post and choose **Slideshow → Add Slideshow**. Select **photo** or **video** to match the file. Choose **Browse → Open ImageKit**, sign in to the correct ImageKit account, and upload or select a file. Choose **Insert**. Use the `photos/` and `videos/` folders under the delivery root. Use browser-compatible video such as H.264 MP4.
+4. Describe each item in **Alternative text** and optionally add a visible **Caption**. For video, select a still image in **Video poster**. The first slide supplies the grid thumbnail. A video without a poster uses the article cover if available.
+5. Keep one item for a standalone post, or add more and drag them or use the up/down arrows to reorder. Existing **Photo collection** entries work the same way for stills. Use only one list per post. Edit order and files in the original language and translate the text separately.
+6. Save a draft, reopen it to check the previews, then publish. ImageKit uploads happen immediately. Discarding a draft or removing a slide leaves the remote file in place.
+
+The [ImageKit widget](https://sveltiacms.app/docs/media/imagekit) uses each editor’s ImageKit session. Give editors upload access and allow third-party cookies for the widget if sign-in fails. No ImageKit API key goes in the repository or GitHub Actions. GitHub sign-in remains separate.
+
+The editor converts URLs beneath the configured roots to `/assets/…` on save and expands them for previews. Unrelated external URLs stay absolute. To switch delivery providers, copy the folder tree, change `IMAGE_CDN` and redeploy. Configure the new upload library in `admin/editor.js` if you also leave ImageKit. The editor uses a local copy of js-yaml (MIT) to read YAML front matter before resolving previews.
 
 ### GitHub sign-in
 
