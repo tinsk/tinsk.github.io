@@ -3,13 +3,23 @@ import { imageKitUploader } from './providers/imagekit.js';
 
 const { cdn = '', imagekit, upload } = document.querySelector('script[data-upload]').dataset;
 const endpoint = imagekit || (cdn.startsWith('https://ik.imagekit.io/') ? cdn : '');
-const direct = Boolean(endpoint && upload);
+const root = url => url.replace(/\/+$/, '') + '/';
+const delivery = root(cdn.startsWith('https://') ? cdn : endpoint);
+let uploader;
+if (endpoint && upload) {
+  try {
+    uploader = imageKitUploader(upload, delivery);
+  } catch (error) {
+    console.warn('Invalid upload_auth_url. Using the media library instead.', error);
+  }
+}
+
 // Round-trip the Jekyll photo includes used by existing articles.
 CMS.registerEditorComponent({
   id: 'photo',
   label: 'Captioned photo',
   fields: [
-    { name: 'src', label: 'Photo', widget: direct ? 'direct_image' : 'image' },
+    { name: 'src', label: 'Photo', widget: uploader ? 'direct_image' : 'image' },
     { name: 'alt', label: 'Alternative text', widget: 'string' },
     { name: 'caption', label: 'Caption', widget: 'string', required: false }
   ],
@@ -23,7 +33,6 @@ CMS.registerEditorComponent({
 
 // ImageKit supplies absolute URLs. Keep them in the editor for remote previews,
 // but store the same paths used by Jekyll's media-url include in every locale.
-const root = url => url.replace(/\/+$/, '') + '/';
 const assets = '/assets/';
 
 function mapMedia(entry, convert) {
@@ -53,7 +62,6 @@ if (endpoint) {
 }
 
 if (endpoint || cdn.startsWith('https://')) {
-  const delivery = root(cdn.startsWith('https://') ? cdn : endpoint);
   const origins = [endpoint, delivery].filter(Boolean).map(root).sort((a, b) => b.length - a.length);
   const preview = src => src.startsWith(assets) ? delivery + src.slice(assets.length) : src;
   const portable = src => {
@@ -61,8 +69,8 @@ if (endpoint || cdn.startsWith('https://')) {
     return origin ? assets + src.slice(origin.length) : src;
   };
 
-  if (direct) {
-    registerUploads(imageKitUploader(upload, delivery));
+  if (uploader) {
+    registerUploads(uploader);
     const response = await fetch('./config.yml');
     if (!response.ok) throw new Error('Cannot read editor configuration.');
     Object.assign(config, jsyaml.load(await response.text()), { load_config_file: false });

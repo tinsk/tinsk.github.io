@@ -8,7 +8,7 @@ image_cdn: "/assets/"
 # Optional public ImageKit library URL for local editing or custom delivery domains.
 # imagekit_endpoint: "https://ik.imagekit.io/your_id/"
 # Public URL of the upload authorization Worker. Empty keeps the native picker.
-upload_auth_url: "afterlight-upload-auth.dominionweb.workers.dev"
+upload_auth_url: "https://afterlight-upload-auth.dominionweb.workers.dev"
 plugins:
   - jekyll-feed
 defaults:

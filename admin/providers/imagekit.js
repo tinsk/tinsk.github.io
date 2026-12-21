@@ -21,7 +21,9 @@ function password() {
 }
 
 export function imageKitUploader(authURL, delivery) {
-  const url = new URL(authURL);
+  // Accept a bare workers.dev hostname copied from the Cloudflare dashboard.
+  const address = authURL.trim();
+  const url = new URL(/^[a-z0-9.-]+\.workers\.dev\/?$/i.test(address) ? 'https://' + address : address);
   if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) {
     throw new Error('The upload authorization Worker must use HTTPS.');
   }
@@ -31,7 +33,7 @@ export function imageKitUploader(authURL, delivery) {
       unlock = null;
       throw new Error('Upload cancelled.');
     }
-    const response = await fetch(authURL, {
+    const response = await fetch(url.href, {
       method: 'POST', headers: { Authorization: 'Bearer ' + secret },
       redirect: 'error', signal
     });
