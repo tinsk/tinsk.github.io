@@ -2,7 +2,7 @@
 layout: default
 ---
 <section class="intro">
-  <img class="intro-image" src="{{ '/assets/photos/regards_et_partages-spiral-staircase-10580026_1920.jpg' | relative_url }}" alt="" width="1920" height="1536" fetchpriority="high">
+  <img class="intro-image" src="{% include media-url.html src='/assets/photos/regards_et_partages-spiral-staircase-10580026_1920.jpg' %}" alt="" width="1920" height="1536" fetchpriority="high">
   <div class="intro-copy">
     <h1>{{ site.title | escape }}</h1>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
@@ -35,7 +35,7 @@ layout: default
       <article class="card" data-kind="{{ post.section | default: 'journal' | escape }}">
         <a class="card-link" href="{{ post.url | relative_url }}"{% if count > 0 %} data-gallery aria-haspopup="dialog"{% endif %}>
           <div class="card-image{% unless cover %} no-cover{% endunless %}">
-            {% if cover %}<img src="{{ cover | relative_url }}" alt="" {% unless forloop.first %}loading="lazy"{% endunless %}>{% endif %}
+            {% if cover %}<img src="{% include media-url.html src=cover %}" alt="" {% unless forloop.first %}loading="lazy"{% endunless %}>{% endif %}
             <span class="card-type">{{ post.label | default: label | escape }}{% if count > 1 %} · {{ count }}{% endif %}</span>
             <span class="card-arrow" aria-hidden="true">↗</span>
             <div class="card-copy">
@@ -48,7 +48,7 @@ layout: default
         {% if count > 0 %}
           <template>
             {% for slide in slides %}
-              <span data-src="{{ slide.src | relative_url }}" data-alt="{{ slide.alt | escape }}" data-caption="{{ slide.caption | default: post.summary | escape }}"{% if slide.type == 'video' %} data-type="video"{% if slide.poster %} data-poster="{{ slide.poster | relative_url }}"{% endif %}{% endif %}></span>
+              <span data-src="{% include media-url.html src=slide.src %}" data-alt="{{ slide.alt | escape }}" data-caption="{{ slide.caption | default: post.summary | escape }}"{% if slide.type == 'video' %} data-type="video"{% if slide.poster %} data-poster="{% include media-url.html src=slide.poster %}"{% endif %}{% endif %}></span>
             {% endfor %}
           </template>
         {% endif %}

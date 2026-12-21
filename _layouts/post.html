@@ -13,7 +13,7 @@ layout: default
     {% for slide in slides %}
       {% if slide.type == 'video' %}
         <figure>
-          <video class="entry-video" src="{{ slide.src | relative_url }}"{% if slide.poster %} poster="{{ slide.poster | relative_url }}"{% endif %} aria-label="{{ slide.alt | escape }}" controls playsinline preload="none"></video>
+          <video class="entry-video" src="{% include media-url.html src=slide.src %}"{% if slide.poster %} poster="{% include media-url.html src=slide.poster %}"{% endif %} aria-label="{{ slide.alt | escape }}" controls playsinline preload="none"></video>
           {% if slide.caption %}<figcaption>{{ slide.caption | escape }}</figcaption>{% endif %}
         </figure>
       {% else %}

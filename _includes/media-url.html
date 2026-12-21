@@ -1,0 +1,12 @@
+{%- assign media_src = include.src -%}
+{%- assign media_prefix = media_src | slice: 0, 8 -%}
+{%- if media_prefix == '/assets/' -%}
+  {%- assign media_base = site.image_cdn | default: '/assets/' -%}
+  {%- assign media_base_end = media_base | slice: -1, 1 -%}
+  {%- unless media_base_end == '/' -%}
+    {%- assign media_base = media_base | append: '/' -%}
+  {%- endunless -%}
+  {%- assign media_path = media_src | remove_first: '/assets/' -%}
+  {%- assign media_src = media_base | append: media_path -%}
+{%- endif -%}
+{{- media_src | relative_url | escape -}}
