@@ -16,6 +16,7 @@ appearanceToggle.addEventListener('click', () => {
 const viewer = document.querySelector('.viewer');
 const stage = viewer.querySelector('.viewer-stage');
 const image = viewer.querySelector('.viewer-image');
+const video = viewer.querySelector('.viewer-video');
 const title = viewer.querySelector('#viewer-title');
 const caption = viewer.querySelector('.viewer-caption');
 const position = viewer.querySelector('.viewer-position');
@@ -23,34 +24,51 @@ const previous = viewer.querySelector('.previous');
 const next = viewer.querySelector('.next');
 const close = viewer.querySelector('.close-viewer');
 
-let photos = [];
+let slides = [];
 let index = 0;
 let trigger;
 let touchStart;
 
-function showPhoto() {
-  const photo = photos[index];
-  image.alt = photo.alt;
-  image.src = photo.src;
-  caption.textContent = photo.caption || photo.alt;
-  position.textContent = photos.length > 1 ? `${index + 1} / ${photos.length}` : '';
-  previous.hidden = next.hidden = photos.length < 2;
+function stopVideo() {
+  if (!video.hasAttribute('src')) return;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+function showSlide() {
+  const slide = slides[index];
+  const isVideo = slide.type === 'video';
+  stopVideo();
+  image.hidden = isVideo;
+  video.hidden = !isVideo;
+  if (isVideo) {
+    video.poster = slide.poster || '';
+    video.setAttribute('aria-label', slide.alt || 'Video');
+    video.src = slide.src;
+  } else {
+    image.alt = slide.alt;
+    image.src = slide.src;
+  }
+  caption.textContent = slide.caption || slide.alt;
+  position.textContent = slides.length > 1 ? `${index + 1} / ${slides.length}` : '';
+  previous.hidden = next.hidden = slides.length < 2;
 }
 
 function openViewer(items, heading, opener) {
-  photos = items;
+  slides = items;
   index = 0;
   trigger = opener;
   title.textContent = heading;
-  showPhoto();
+  showSlide();
   viewer.showModal();
   document.documentElement.classList.add('viewer-open');
 }
 
-function movePhoto(direction) {
-  if (photos.length > 1) {
-    index = (index + direction + photos.length) % photos.length;
-    showPhoto();
+function moveSlide(direction) {
+  if (slides.length > 1) {
+    index = (index + direction + slides.length) % slides.length;
+    showSlide();
   }
 }
 
@@ -89,22 +107,36 @@ if (typeof viewer.showModal === 'function') {
   });
 
   close.addEventListener('click', () => viewer.close());
-  previous.addEventListener('click', () => movePhoto(-1));
-  next.addEventListener('click', () => movePhoto(1));
+  previous.addEventListener('click', () => moveSlide(-1));
+  next.addEventListener('click', () => moveSlide(1));
+  image.addEventListener('click', event => {
+    if (slides.length < 2 || event.pointerType === 'touch' || !image.naturalWidth) return;
+
+    // The image element fills the stage, but object-fit can leave empty space.
+    const bounds = image.getBoundingClientRect();
+    const scale = Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+    const x = event.clientX - (bounds.left + bounds.width / 2);
+    const y = event.clientY - (bounds.top + bounds.height / 2);
+    if (Math.abs(x) > image.naturalWidth * scale / 2 ||
+        Math.abs(y) > image.naturalHeight * scale / 2) return;
+
+    moveSlide(x < 0 ? -1 : 1);
+  });
 
   viewer.addEventListener('close', () => {
+    stopVideo();
     document.documentElement.classList.remove('viewer-open');
     touchStart = undefined;
     trigger?.focus({ preventScroll: true });
   });
   viewer.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.target !== video && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
-      movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+      moveSlide(event.key === 'ArrowLeft' ? -1 : 1);
     }
   });
   stage.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch' && event.isPrimary && !event.target.closest('button')) {
+    if (event.pointerType === 'touch' && event.isPrimary && !event.target.closest('button, video')) {
       touchStart = { x: event.clientX, y: event.clientY };
       stage.setPointerCapture(event.pointerId);
     }
@@ -113,7 +145,7 @@ if (typeof viewer.showModal === 'function') {
     if (!touchStart || !event.isPrimary) return;
     const dx = event.clientX - touchStart.x;
     const dy = event.clientY - touchStart.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) movePhoto(dx > 0 ? -1 : 1);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) moveSlide(dx > 0 ? -1 : 1);
     touchStart = undefined;
   });
   stage.addEventListener('pointercancel', () => { touchStart = undefined; });

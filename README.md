@@ -15,7 +15,18 @@ photos:
 ---
 ```
 
-For a text article, omit `photos` and write the article in Markdown below the front matter. Set `cover` for an optional feed thumbnail. Markdown images in the article open in the viewer, with the image title or alt text as a description. To display a caption on the article page too, use the photo include.
+Use `media` in place of `photos` for video posts and mixed slideshows. Add `type: video` to a video entry and use `poster` for its preview image. Place photo entries in the same list in the order you want them shown.
+
+```yaml
+media:
+  - type: video
+    src: /assets/videos/11721-231759067.mp4
+    poster: /assets/videos/11721-231759067.jpg
+    alt: The moon seen through bare branches
+    caption: Branches cross the moon as clouds pass.
+```
+
+For a text article, omit `photos` and `media` and write the article in Markdown below the front matter. Set `cover` for an optional feed thumbnail. Markdown images in the article open in the viewer, with the image title or alt text as a description. To display a caption on the article page too, use the photo include.
 
 ```liquid
 {% include photo.html src="/assets/photos/woods.jpg" alt="Trees in a dark woodland" caption="The last of the light catches the trunks." %}

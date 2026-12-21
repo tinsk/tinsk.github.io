@@ -9,8 +9,16 @@ layout: default
     {% if page.summary %}<p>{{ page.summary | escape }}</p>{% endif %}
   </header>
   <div class="prose" data-article-images>
-    {% for photo in page.photos %}
-      {% include photo.html src=photo.src alt=photo.alt caption=photo.caption %}
+    {% assign slides = page.media | default: page.photos %}
+    {% for slide in slides %}
+      {% if slide.type == 'video' %}
+        <figure>
+          <video class="entry-video" src="{{ slide.src | relative_url }}"{% if slide.poster %} poster="{{ slide.poster | relative_url }}"{% endif %} aria-label="{{ slide.alt | escape }}" controls playsinline preload="none"></video>
+          {% if slide.caption %}<figcaption>{{ slide.caption | escape }}</figcaption>{% endif %}
+        </figure>
+      {% else %}
+        {% include photo.html src=slide.src alt=slide.alt caption=slide.caption %}
+      {% endif %}
     {% endfor %}
     {{ content }}
   </div>

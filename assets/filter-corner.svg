@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 24 24" width="24" height="24">
+  <title>Gothic filter frame corner</title>
+  <desc>A pointed arch and diamond finial forming an open corner.</desc>
+  <g id="corner" fill="none" stroke="#000" stroke-width="1.6"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path id="outer-edge" d="M2 22V2h20"/>
+    <path id="pointed-arch" d="M2 17c0-6 4-9 8-10 1-3 3-5 7-5"/>
+    <path id="finial" d="m9 9 2.5 2.5L9 14l-2.5-2.5Z"/>
+  </g>
+</svg>

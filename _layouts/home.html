@@ -26,9 +26,12 @@ layout: default
   <div class="feed">
     {% for post in site.posts %}
       {% if post.portfolio_hidden %}{% continue %}{% endif %}
-      {% assign count = post.photos | size %}
-      {% assign cover = post.photos.first.src | default: post.cover %}
-      {% capture label %}{% if count > 1 %}Photo set{% elsif count == 1 %}Single frame{% else %}Field notes{% endif %}{% endcapture %}
+      {% assign slides = post.media | default: post.photos %}
+      {% assign count = slides | size %}
+      {% assign first = slides.first %}
+      {% assign cover = first.src | default: post.cover %}
+      {% if first.type == 'video' %}{% assign cover = first.poster | default: post.cover %}{% endif %}
+      {% capture label %}{% if count > 1 %}{% if post.media %}Slideshow{% else %}Photo set{% endif %}{% elsif first.type == 'video' %}Video{% elsif count == 1 %}Single frame{% else %}Field notes{% endif %}{% endcapture %}
       <article class="card" data-kind="{{ post.section | default: 'journal' | escape }}">
         <a class="card-link" href="{{ post.url | relative_url }}"{% if count > 0 %} data-gallery aria-haspopup="dialog"{% endif %}>
           <div class="card-image{% unless cover %} no-cover{% endunless %}">
@@ -44,8 +47,8 @@ layout: default
         </a>
         {% if count > 0 %}
           <template>
-            {% for photo in post.photos %}
-              <span data-src="{{ photo.src | relative_url }}" data-alt="{{ photo.alt | escape }}" data-caption="{{ photo.caption | default: post.summary | escape }}"></span>
+            {% for slide in slides %}
+              <span data-src="{{ slide.src | relative_url }}" data-alt="{{ slide.alt | escape }}" data-caption="{{ slide.caption | default: post.summary | escape }}"{% if slide.type == 'video' %} data-type="video"{% if slide.poster %} data-poster="{{ slide.poster | relative_url }}"{% endif %}{% endif %}></span>
             {% endfor %}
           </template>
         {% endif %}
